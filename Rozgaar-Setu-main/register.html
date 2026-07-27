@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RojgaarSetu — Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --soil: #1a1008; --amber: #e88c2f; --amber-light: #f5b84a;
+      --clay: #c4622d; --cream: #faf3e8; --muted: #8a7560;
+      --error-bg: rgba(196,98,45,0.15); --error-border: rgba(196,98,45,0.4);
+      --error-text: #f5a07a; --valid-color: #7ee8a2;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--soil); color: var(--cream);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 80% 20%, rgba(232,140,47,0.10) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 2.5rem;
+      border-bottom: 1px solid rgba(232,140,47,0.15);
+    }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--amber-light); }
+    .logo span { color: var(--clay); }
+    .back-btn {
+      color: var(--muted); text-decoration: none; font-size: 0.88rem;
+      display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--cream); }
+
+    .page { max-width: 560px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .page-header p { color: var(--muted); margin-top: 0.4rem; font-size: 0.95rem; }
+
+    .role-toggle {
+      display: flex; gap: 0; margin-bottom: 2rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(232,140,47,0.2);
+      border-radius: 12px; padding: 4px; overflow: hidden;
+    }
+    .role-btn {
+      flex: 1; padding: 0.7rem;
+      background: transparent; border: none; border-radius: 9px;
+      color: var(--muted); font-family: 'Syne', sans-serif;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.25s;
+    }
+    .role-btn.active { background: var(--amber); color: var(--soil); }
+
+    .form-section { display: none; animation: fadeIn 0.3s ease; }
+    .form-section.visible { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .full { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; }
+
+    .field input, .field select {
+      padding: 0.72rem 0.9rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(232,140,47,0.18);
+      border-radius: 10px; color: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: 0.93rem;
+      outline: none; transition: border-color 0.2s, background 0.2s; width: 100%;
+    }
+    .field input:focus, .field select:focus { border-color: var(--amber); background: rgba(232,140,47,0.07); }
+    .field select option { background: #2a1c0e; }
+
+    .field input.invalid, .field select.invalid {
+      border-color: var(--clay) !important; background: rgba(196,98,45,0.08) !important;
+    }
+    .field input.valid, .field select.valid { border-color: rgba(126,232,162,0.5); }
+    .field-hint { font-size: 0.74rem; color: var(--error-text); display: none; margin-top: 0.1rem; }
+    .field-hint.show { display: block; }
+
+    .creds-divider {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 0.7rem; margin: 0.4rem 0;
+    }
+    .creds-divider span { font-size: 0.75rem; color: var(--amber); letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+    .creds-divider::before, .creds-divider::after { content: ''; flex: 1; height: 1px; background: rgba(232,140,47,0.2); }
+
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 2.8rem; }
+    .toggle-pw {
+      position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1rem; padding: 0; transition: color 0.2s;
+    }
+    .toggle-pw:hover { color: var(--amber); }
+
+    .pw-strength-wrap { margin-top: 0.35rem; display: none; }
+    .pw-strength-wrap.show { display: block; }
+    .pw-strength-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .pw-strength-fill { height: 100%; width: 0; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+    .pw-strength-label { font-size: 0.72rem; margin-top: 0.2rem; color: var(--muted); }
+
+    .error-msg {
+      grid-column: 1 / -1;
+      background: var(--error-bg); border: 1px solid var(--error-border);
+      color: var(--error-text); border-radius: 8px; padding: 0.6rem 0.9rem;
+      font-size: 0.85rem; display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .btn-submit {
+      margin-top: 1.8rem; width: 100%; padding: 0.9rem;
+      background: var(--amber); color: var(--soil);
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+      border: none; border-radius: 12px; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(232,140,47,0.3); transition: all 0.2s;
+    }
+    .btn-submit:hover { background: var(--amber-light); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: #1e3a2a; border: 1px solid #2e6e4a;
+      color: var(--valid-color); padding: 1rem 1.5rem;
+      border-radius: 12px; font-size: 0.9rem; font-weight: 500;
+      display: none; animation: slideIn 0.3s ease; z-index: 100;
+    }
+    .toast.show { display: block; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } .full { grid-column: 1; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">Rojgaar<span>Setu</span></div>
+    <a class="back-btn" href="index.html">← Back to Login</a>
+  </nav>
+
+  <div class="page">
+    <div class="page-header">
+      <h1>Create Account</h1>
+      <p>Join RojgaarSetu as a worker or contractor</p>
+    </div>
+
+    <div class="role-toggle">
+      <button class="role-btn active" onclick="switchRole('worker')">👷 Worker</button>
+      <button class="role-btn" onclick="switchRole('contractor')">🏢 Contractor</button>
+    </div>
+
+    <!-- WORKER FORM -->
+    <div class="form-section visible" id="workerForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Full Name <span style="color:var(--clay)">*</span></label>
+          <input id="wName" type="text" placeholder="e.g. Ramesh Kumar" oninput="liveValidate('wName', validateName)" onblur="liveValidate('wName', validateName)"/>
+          <span class="field-hint" id="wName-hint"></span>
+        </div>
+        <div class="field">
+          <label>Worker ID <span style="color:var(--clay)">*</span></label>
+          <input id="wID" type="text" placeholder="W001" oninput="liveValidate('wID', validateWorkerID)" onblur="liveValidate('wID', validateWorkerID)"/>
+          <span class="field-hint" id="wID-hint"></span>
+        </div>
+        <div class="field">
+          <label>Daily Rate (₹) <span style="color:var(--clay)">*</span></label>
+          <input id="wRate" type="number" placeholder="500" min="0" oninput="liveValidate('wRate', validateRate)" onblur="liveValidate('wRate', validateRate)"/>
+          <span class="field-hint" id="wRate-hint"></span>
+        </div>
+        <div class="field">
+          <label>Skill Level</label>
+          <select id="wSkill">
+            <option>Skilled</option><option>Semi-skilled</option><option>Unskilled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Work Type <span style="color:var(--clay)">*</span></label>
+          <input id="wWork" type="text" placeholder="Electrician, Plumber…" oninput="liveValidate('wWork', validateText)" onblur="liveValidate('wWork', validateText)"/>
+          <span class="field-hint" id="wWork-hint"></span>
+        </div>
+        <div class="field">
+          <label>Shift Date <span style="color:var(--clay)">*</span></label>
+          <input id="wShiftDate" type="date" onchange="liveValidate('wShiftDate', validateShiftDate)" onblur="liveValidate('wShiftDate', validateShiftDate)"/>
+          <span class="field-hint" id="wShiftDate-hint"></span>
+        </div>
+        <div class="field">
+          <label>Shift Type</label>
+          <select id="wShiftType">
+            <option>Day</option><option>Night</option><option>Overtime</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Location / Site <span style="color:var(--clay)">*</span></label>
+          <input id="wLocation" type="text" placeholder="Warehouse A, North Wing…" oninput="liveValidate('wLocation', validateText)" onblur="liveValidate('wLocation', validateText)"/>
+          <span class="field-hint" id="wLocation-hint"></span>
+        </div>
+        <div class="field">
+          <label>Advance Taken (₹)</label>
+          <input id="wAdvance" type="number" placeholder="0" min="0" oninput="liveValidate('wAdvance', validateOptionalAmount)" onblur="liveValidate('wAdvance', validateOptionalAmount)"/>
+          <span class="field-hint" id="wAdvance-hint"></span>
+        </div>
+        <div class="field">
+          <label>Emergency Contact <span style="color:var(--clay)">*</span></label>
+          <input id="wEmergency" type="tel" placeholder="9876543210" maxlength="10" oninput="liveValidate('wEmergency', validatePhone)" onblur="liveValidate('wEmergency', validatePhone)"/>
+          <span class="field-hint" id="wEmergency-hint"></span>
+        </div>
+        <div class="creds-divider"><span>🔐 Login Credentials</span></div>
+        <div class="field">
+          <label>Username <span style="color:var(--clay)">*</span></label>
+          <input id="wUsername" type="text" placeholder="Choose a username" autocomplete="off" oninput="liveValidate('wUsername', validateUsername)" onblur="liveValidate('wUsername', validateUsername)"/>
+          <span class="field-hint" id="wUsername-hint"></span>
+        </div>
+        <div class="field">
+          <label>Password <span style="color:var(--clay)">*</span></label>
+          <div class="password-wrap">
+            <input id="wPassword" type="password" placeholder="Create a password" autocomplete="new-password" oninput="liveValidate('wPassword', validatePassword); updateStrength('wPassword','wStrength')" onblur="liveValidate('wPassword', validatePassword)"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('wPassword', this)">👁</button>
+          </div>
+          <div class="pw-strength-wrap" id="wStrength">
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="wStrengthFill"></div></div>
+            <div class="pw-strength-label" id="wStrengthLabel"></div>
+          </div>
+          <span class="field-hint" id="wPassword-hint"></span>
+        </div>
+        <div class="error-msg" id="wError"></div>
+      </div>
+      <button class="btn-submit" id="wSubmitBtn" onclick="registerWorker()">Register as Worker →</button>
+    </div>
+
+    <!-- CONTRACTOR FORM -->
+    <div class="form-section" id="contractorForm">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Company / Contractor Name <span style="color:var(--clay)">*</span></label>
+          <input id="cName" type="text" placeholder="ABC Constructions" oninput="liveValidate('cName', validateName)" onblur="liveValidate('cName', validateName)"/>
+          <span class="field-hint" id="cName-hint"></span>
+        </div>
+        <div class="field">
+          <label>GST / Tax ID <span style="color:var(--clay)">*</span></label>
+          <input id="cTaxID" type="text" placeholder="GST12345" oninput="liveValidate('cTaxID', validateTaxID)" onblur="liveValidate('cTaxID', validateTaxID)"/>
+          <span class="field-hint" id="cTaxID-hint"></span>
+        </div>
+        <div class="field">
+          <label>Service Type</label>
+          <select id="cService">
+            <option>Electrical</option><option>Plumbing</option><option>HVAC</option>
+            <option>Civil</option><option>Carpentry</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Workers Required <span style="color:var(--clay)">*</span></label>
+          <input id="cWorkers" type="number" placeholder="5" min="1" oninput="liveValidate('cWorkers', validateWorkerCount)" onblur="liveValidate('cWorkers', validateWorkerCount)"/>
+          <span class="field-hint" id="cWorkers-hint"></span>
+        </div>
+        <div class="field">
+          <label>Wage Offered (₹/day) <span style="color:var(--clay)">*</span></label>
+          <input id="cWage" type="number" placeholder="550" min="0" oninput="liveValidate('cWage', validateRate)" onblur="liveValidate('cWage', validateRate)"/>
+          <span class="field-hint" id="cWage-hint"></span>
+        </div>
+        <div class="field full">
+          <label>Work Description <span style="color:var(--clay)">*</span></label>
+          <input id="cWork" type="text" placeholder="Electrical installations at new building…" oninput="liveValidate('cWork', validateText)" onblur="liveValidate('cWork', validateText)"/>
+          <span class="field-hint" id="cWork-hint"></span>
+        </div>
+        <div class="creds-divider"><span>🔐 Login Credentials</span></div>
+        <div class="field">
+          <label>Username <span style="color:var(--clay)">*</span></label>
+          <input id="cUsername" type="text" placeholder="Choose a username" autocomplete="off" oninput="liveValidate('cUsername', validateUsername)" onblur="liveValidate('cUsername', validateUsername)"/>
+          <span class="field-hint" id="cUsername-hint"></span>
+        </div>
+        <div class="field">
+          <label>Password <span style="color:var(--clay)">*</span></label>
+          <div class="password-wrap">
+            <input id="cPassword" type="password" placeholder="Create a password" autocomplete="new-password" oninput="liveValidate('cPassword', validatePassword); updateStrength('cPassword','cStrength')" onblur="liveValidate('cPassword', validatePassword)"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('cPassword', this)">👁</button>
+          </div>
+          <div class="pw-strength-wrap" id="cStrength">
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="cStrengthFill"></div></div>
+            <div class="pw-strength-label" id="cStrengthLabel"></div>
+          </div>
+          <span class="field-hint" id="cPassword-hint"></span>
+        </div>
+        <div class="error-msg" id="cError"></div>
+      </div>
+      <button class="btn-submit" id="cSubmitBtn" onclick="registerContractor()">Register as Contractor →</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✅ Registered successfully! Redirecting…</div>
+
+  <script>
+    const BASE = 'http://localhost:5000/api';
+    let currentRole = 'worker';
+
+    /* ── Role Toggle ── */
+    function switchRole(role) {
+      currentRole = role;
+      document.querySelectorAll('.role-btn').forEach((b, i) => {
+        b.classList.toggle('active', (i === 0 && role === 'worker') || (i === 1 && role === 'contractor'));
+      });
+      document.getElementById('workerForm').classList.toggle('visible', role === 'worker');
+      document.getElementById('contractorForm').classList.toggle('visible', role === 'contractor');
+    }
+
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+      else { inp.type = 'password'; btn.textContent = '👁'; }
+    }
+
+    function showToast() {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => { t.classList.remove('show'); window.location.href = 'index.html'; }, 1800);
+    }
+
+    function getAvatar(name, bg = 'e8a93f', fg = '1a1008') {
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${bg}&color=${fg}&bold=true&size=150`;
+    }
+
+    /* ── Validation Rules ── */
+    function validateName(val) {
+      if (!val.trim()) return { ok: false, msg: 'Name is required.' };
+      if (val.trim().length < 3) return { ok: false, msg: 'Name must be at least 3 characters.' };
+      if (!/^[a-zA-Z\s'-]+$/.test(val.trim())) return { ok: false, msg: 'Name can only contain letters, spaces, hyphens or apostrophes.' };
+      return { ok: true };
+    }
+    function validateWorkerID(val) {
+      if (!val.trim()) return { ok: false, msg: 'Worker ID is required.' };
+      if (!/^[A-Za-z0-9_-]{2,12}$/.test(val.trim())) return { ok: false, msg: 'Worker ID: 2–12 characters, letters/numbers only.' };
+      return { ok: true };
+    }
+    function validateRate(val) {
+      if (val === '' || val === null) return { ok: false, msg: 'Rate is required.' };
+      const n = Number(val);
+      if (isNaN(n) || n <= 0) return { ok: false, msg: 'Enter a valid positive amount.' };
+      if (n > 100000) return { ok: false, msg: 'Amount seems too high. Please verify.' };
+      return { ok: true };
+    }
+    function validateOptionalAmount(val) {
+      if (val === '' || val === null || val === undefined) return { ok: true };
+      const n = Number(val);
+      if (isNaN(n) || n < 0) return { ok: false, msg: 'Enter 0 or a positive amount.' };
+      return { ok: true };
+    }
+    function validateText(val) {
+      if (!val.trim()) return { ok: false, msg: 'This field is required.' };
+      if (val.trim().length < 3) return { ok: false, msg: 'Please enter at least 3 characters.' };
+      return { ok: true };
+    }
+    function validateShiftDate(val) {
+      if (!val) return { ok: false, msg: 'Shift date is required.' };
+      const chosen = new Date(val);
+      const today  = new Date(); today.setHours(0,0,0,0);
+      if (isNaN(chosen.getTime())) return { ok: false, msg: 'Invalid date.' };
+      if (chosen < today) return { ok: false, msg: 'Shift date cannot be in the past.' };
+      return { ok: true };
+    }
+    function validatePhone(val) {
+      if (!val.trim()) return { ok: false, msg: 'Emergency contact is required.' };
+      const digits = val.replace(/\D/g, '');
+      if (digits.length !== 10) return { ok: false, msg: 'Enter a valid 10-digit mobile number.' };
+      if (!/^[6-9]/.test(digits)) return { ok: false, msg: 'Indian mobile numbers start with 6–9.' };
+      return { ok: true };
+    }
+    function validateUsername(val) {
+      if (!val.trim()) return { ok: false, msg: 'Username is required.' };
+      if (val.length < 3) return { ok: false, msg: 'Username must be at least 3 characters.' };
+      if (val.length > 20) return { ok: false, msg: 'Username cannot exceed 20 characters.' };
+      if (!/^[a-zA-Z0-9_.]+$/.test(val)) return { ok: false, msg: 'Only letters, numbers, _ and . allowed.' };
+      return { ok: true };
+    }
+    function validatePassword(val) {
+      if (!val) return { ok: false, msg: 'Password is required.' };
+      if (val.length < 6) return { ok: false, msg: 'Password must be at least 6 characters.' };
+      if (val.length > 64) return { ok: false, msg: 'Password too long (max 64 chars).' };
+      if (!/[A-Za-z]/.test(val)) return { ok: false, msg: 'Include at least one letter.' };
+      if (!/[0-9]/.test(val)) return { ok: false, msg: 'Include at least one number.' };
+      return { ok: true };
+    }
+    function validateTaxID(val) {
+      if (!val.trim()) return { ok: false, msg: 'GST / Tax ID is required.' };
+      if (val.trim().length < 5) return { ok: false, msg: 'Enter a valid GST / Tax ID (min 5 chars).' };
+      if (!/^[A-Za-z0-9]+$/.test(val.trim())) return { ok: false, msg: 'Tax ID: letters and numbers only.' };
+      return { ok: true };
+    }
+    function validateWorkerCount(val) {
+      if (val === '' || val === null) return { ok: false, msg: 'Workers required is mandatory.' };
+      const n = Number(val);
+      if (!Number.isInteger(n) || n < 1) return { ok: false, msg: 'Must be at least 1 worker.' };
+      if (n > 10000) return { ok: false, msg: 'Value seems too high. Please verify.' };
+      return { ok: true };
+    }
+
+    /* ── Live Validation Helper ── */
+    function liveValidate(fieldId, ruleFn) {
+      const inp    = document.getElementById(fieldId);
+      const hint   = document.getElementById(fieldId + '-hint');
+      const result = ruleFn(inp.value);
+      if (result.ok) {
+        inp.classList.remove('invalid'); inp.classList.add('valid');
+        if (hint) hint.classList.remove('show');
+      } else {
+        inp.classList.add('invalid'); inp.classList.remove('valid');
+        if (hint) { hint.textContent = '⚠ ' + result.msg; hint.classList.add('show'); }
+      }
+      return result.ok;
+    }
+
+    /* ── Password Strength Meter ── */
+    function updateStrength(inputId, wrapId) {
+      const val  = document.getElementById(inputId).value;
+      const wrap = document.getElementById(wrapId);
+      const fill = document.getElementById(wrapId + 'Fill');
+      const lbl  = document.getElementById(wrapId + 'Label');
+      if (!val) { wrap.classList.remove('show'); return; }
+      wrap.classList.add('show');
+      let score = 0;
+      if (val.length >= 6)  score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { pct: '20%', color: '#e24b4a', label: 'Very weak' },
+        { pct: '40%', color: '#e88c2f', label: 'Weak' },
+        { pct: '60%', color: '#f5b84a', label: 'Fair' },
+        { pct: '80%', color: '#9FE1CB', label: 'Strong' },
+        { pct: '100%',color: '#7ee8a2', label: 'Very strong' },
+      ];
+      const lvl = levels[Math.min(score, 4)];
+      fill.style.width = lvl.pct; fill.style.background = lvl.color;
+      lbl.textContent  = lvl.label; lbl.style.color = lvl.color;
+    }
+
+    function showFormError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg; el.classList.add('show');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function clearFormError(id) { document.getElementById(id).classList.remove('show'); }
+
+    function validateWorkerForm() {
+      const checks = [
+        liveValidate('wName', validateName), liveValidate('wID', validateWorkerID),
+        liveValidate('wRate', validateRate), liveValidate('wWork', validateText),
+        liveValidate('wShiftDate', validateShiftDate), liveValidate('wLocation', validateText),
+        liveValidate('wAdvance', validateOptionalAmount), liveValidate('wEmergency', validatePhone),
+        liveValidate('wUsername', validateUsername), liveValidate('wPassword', validatePassword),
+      ];
+      return checks.every(Boolean);
+    }
+
+    function validateContractorForm() {
+      const checks = [
+        liveValidate('cName', validateName), liveValidate('cTaxID', validateTaxID),
+        liveValidate('cWorkers', validateWorkerCount), liveValidate('cWage', validateRate),
+        liveValidate('cWork', validateText), liveValidate('cUsername', validateUsername),
+        liveValidate('cPassword', validatePassword),
+      ];
+      return checks.every(Boolean);
+    }
+
+    /* ── Register Worker (API) ── */
+    async function registerWorker() {
+      clearFormError('wError');
+      if (!validateWorkerForm()) {
+        showFormError('wError', '⚠️ Please fix the errors above before submitting.');
+        return;
+      }
+
+      const btn = document.getElementById('wSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Registering…';
+
+      const body = {
+        name:              document.getElementById('wName').value.trim(),
+        username:          document.getElementById('wUsername').value.trim().toLowerCase(),
+        password:          document.getElementById('wPassword').value,
+        worker_id:         document.getElementById('wID').value.trim(),
+        daily_rate:        Number(document.getElementById('wRate').value),
+        shift_date:        document.getElementById('wShiftDate').value,
+        shift_type:        document.getElementById('wShiftType').value,
+        location:          document.getElementById('wLocation').value.trim(),
+        skill_level:       document.getElementById('wSkill').value,
+        advance_taken:     Number(document.getElementById('wAdvance').value) || 0,
+        emergency_contact: document.getElementById('wEmergency').value.trim(),
+        work_type:         document.getElementById('wWork').value.trim(),
+        image:             getAvatar(document.getElementById('wName').value.trim())
+      };
+
+      try {
+        const res  = await fetch(`${BASE}/auth/register/worker`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showFormError('wError', data.error || '⚠️ Registration failed. Please try again.');
+          btn.disabled = false; btn.textContent = 'Register as Worker →';
+          return;
+        }
+        showToast();
+      } catch (err) {
+        showFormError('wError', '⚠️ Could not reach server. Is the backend running?');
+        btn.disabled = false; btn.textContent = 'Register as Worker →';
+      }
+    }
+
+    /* ── Register Contractor (API) ── */
+    async function registerContractor() {
+      clearFormError('cError');
+      if (!validateContractorForm()) {
+        showFormError('cError', '⚠️ Please fix the errors above before submitting.');
+        return;
+      }
+
+      const btn = document.getElementById('cSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Registering…';
+
+      const body = {
+        name:             document.getElementById('cName').value.trim(),
+        username:         document.getElementById('cUsername').value.trim().toLowerCase(),
+        password:         document.getElementById('cPassword').value,
+        tax_id:           document.getElementById('cTaxID').value.trim(),
+        service_type:     document.getElementById('cService').value,
+        workers_required: Number(document.getElementById('cWorkers').value),
+        wage_offered:     Number(document.getElementById('cWage').value),
+        work_description: document.getElementById('cWork').value.trim(),
+        image:            getAvatar(document.getElementById('cName').value.trim(), 'c4622d', 'faf3e8')
+      };
+
+      try {
+        const res  = await fetch(`${BASE}/auth/register/contractor`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showFormError('cError', data.error || '⚠️ Registration failed. Please try again.');
+          btn.disabled = false; btn.textContent = 'Register as Contractor →';
+          return;
+        }
+        showToast();
+      } catch (err) {
+        showFormError('cError', '⚠️ Could not reach server. Is the backend running?');
+        btn.disabled = false; btn.textContent = 'Register as Contractor →';
+      }
+    }
+  </script>
+</body>
+</html>
